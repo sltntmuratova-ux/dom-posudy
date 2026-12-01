@@ -116,7 +116,16 @@
                         <dd th:text="${order.city}">Бишкек</dd>
 
                         <dt>Адрес</dt>
-                        <dd th:text="${order.address}">ул. ...</dd>
+                        <dd>
+                            <span th:text="${order.address}">ул. ...</span>
+                            <!-- Ссылка на карту (если координаты есть) -->
+                            <a th:if="${order.latitude != null}"
+                               th:href="'https://www.google.com/maps?q=' + ${order.latitude} + ',' + ${order.longitude}"
+                               target="_blank"
+                               style="display: inline-block; margin-top: 8px; color: var(--primary); font-weight: 600; text-decoration: underline;">
+                                📍 Посмотреть на карте
+                            </a>
+                        </dd>
                     </dl>
                 </div>
 

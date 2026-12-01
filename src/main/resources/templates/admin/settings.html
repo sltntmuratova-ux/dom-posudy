@@ -6,6 +6,10 @@
     <title>Настройки — Дом посуды</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
     <link rel="stylesheet" th:href="@{/css/main.css}"/>
+
+    <!-- ДОБАВЛЕНО: Библиотека для ввода телефона -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/intlTelInput.min.js"></script>
 </head>
 <body class="admin-body">
 
@@ -34,7 +38,7 @@
                 <div class="form-grid-2">
                     <div class="form-row">
                         <label>Телефон</label>
-                        <input type="text" th:field="*{phone}"/>
+                        <input type="tel" th:field="*{phone}" id="adminPhone"/>
                     </div>
                     <div class="form-row">
                         <label>Email</label>
@@ -137,6 +141,7 @@
             </div>
 
         </form>
+
         <!-- БЛОК БЭКАПА -->
         <div class="form-card" style="max-width: 800px; margin-top: 24px;">
             <h3>Резервное копирование</h3>
@@ -152,6 +157,7 @@
                 Скачать резервную копию
             </a>
         </div>
+
         <!-- БЛОК СМЕНЫ ПАРОЛЯ -->
         <div class="form-card" style="max-width: 800px; margin-top: 24px;">
             <h3>Смена пароля администратора</h3>
@@ -185,5 +191,21 @@
     </main>
 </div>
 
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const input = document.querySelector("#adminPhone");
+        if (!input) return;
+
+        const iti = window.intlTelInput(input, {
+            initialCountry: "kg",
+            separateDialCode: true,
+            utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js"
+        });
+
+        input.closest('form').addEventListener('submit', function() {
+            input.value = iti.getNumber(); // Записываем в БД полный номер с кодом
+        });
+    });
+</script>
 </body>
 </html>

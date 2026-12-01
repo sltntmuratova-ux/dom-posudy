@@ -30,6 +30,9 @@ public class OrderService {
         order.setCustomerEmail(form.getEmail());
         order.setCity(form.getCity());
         order.setAddress(form.getAddress());
+        // НОВОЕ: Сохраняем координаты с карты
+        order.setLatitude(form.getLatitude());
+        order.setLongitude(form.getLongitude());
         order.setDeliveryMethod(form.getDeliveryMethod());
         order.setPaymentMethod(form.getPaymentMethod());
         order.setComment(form.getComment());

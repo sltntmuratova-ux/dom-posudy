@@ -13,7 +13,7 @@
             Введите номер телефона, который вы указывали при оформлении заказа.
         </p>
         <form th:action="@{/track}" method="post" class="search-form" style="max-width: 100%;">
-            <input type="text" name="phone" th:value="${phone}" placeholder="Например: +996555123456" required/>
+            <input type="tel" name="phone" th:value="${phone}" id="trackPhone" placeholder="Введите номер телефона" required/>
             <button type="submit">Найти</button>
         </form>
     </div>
@@ -58,6 +58,21 @@
         </div>
     </div>
 </main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const input = document.querySelector("#trackPhone");
+        const iti = window.intlTelInput(input, {
+            initialCountry: "kg",
+            separateDialCode: true,
+            utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js"
+        });
+
+        input.closest('form').addEventListener('submit', function() {
+            input.value = iti.getNumber();
+        });
+    });
+</script>
 
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 

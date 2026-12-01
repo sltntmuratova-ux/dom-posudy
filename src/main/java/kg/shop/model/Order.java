@@ -59,6 +59,13 @@ public class Order {
     @Column(length = 20)
     private OrderStatus status = OrderStatus.NEW;
 
+    // СТАЛО:
+    @Column
+    private Double latitude;
+
+    @Column
+    private Double longitude;
+
     @Column(name = "created_at")
     private LocalDateTime createdAt = LocalDateTime.now();
 

@@ -39,4 +39,7 @@ public class CheckoutForm {
     // НОВОЕ ПОЛЕ: Согласие на обработку данных
     @AssertTrue(message = "Необходимо согласиться с политикой конфиденциальности")
     private boolean agreement = false;
+
+    private Double latitude;
+    private Double longitude;
 }

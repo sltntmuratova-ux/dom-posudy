@@ -1878,3 +1878,27 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
     line-height: 1;
     padding-top: 4px; /* Выравнивание по оптическому центру */
 }
+
+/* Стили для поля ввода телефона с кодом страны */
+.iti {
+    width: 100%;
+    display: block;
+}
+.iti input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    font-family: inherit;
+    font-size: 15px;
+    color: var(--text);
+}
+.iti input:focus {
+    outline: none;
+    border-color: var(--primary);
+}
+.iti__selected-flag {
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+    background: var(--surface-2);
+}
