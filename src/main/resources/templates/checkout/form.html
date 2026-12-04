@@ -57,7 +57,7 @@
 
                 <div class="form-row">
                     <label>Город *</label>
-                    <select th:field="*{city}" required>
+                    <select th:field="*{city}" id="citySelect" required>
                         <option value="">— выберите —</option>
                         <option th:each="c : ${cities}" th:value="${c}" th:text="${c}"></option>
                     </select>
@@ -76,7 +76,7 @@
 
                 <div class="form-row">
                     <label>Адрес *</label>
-                    <input type="text" th:field="*{address}" placeholder="улица, дом, квартира" required/>
+                    <input type="text" th:field="*{address}" id="addressInput" placeholder="улица, дом, квартира" required/>
                     <span class="error" th:if="${#fields.hasErrors('address')}" th:errors="*{address}"></span>
                 </div>
             </div>
@@ -156,42 +156,105 @@
         // ===== 1. Инициализация телефона =====
         const input = document.querySelector("#checkoutPhone");
         const iti = window.intlTelInput(input, {
-            initialCountry: "kg", // Код Кыргызстана по умолчанию
-            separateDialCode: true, // Показывать код страны в отдельном окошке
+            initialCountry: "kg",
+            separateDialCode: true,
             utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/js/utils.js"
         });
 
-        // Обновляем значение перед отправкой формы
         input.closest('form').addEventListener('submit', function() {
-            input.value = iti.getNumber(); // Записываем полный номер: +996...
+            input.value = iti.getNumber();
         });
 
         // ===== 2. Инициализация Карты =====
-        // Центрируем карту на Бишкеке (координаты центра города)
         var map = L.map('map').setView([40.5283, 72.7985], 13);
 
-        // Подключаем слой карты (OpenStreetMap)
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap'
         }).addTo(map);
 
-        var marker;
+        var marker = L.marker([40.5283, 72.7985], { draggable: true }).addTo(map);
+
+        const addressInput = document.getElementById('addressInput');
+
+        // Функция обновления скрытых полей координат
+        function updateCoordinates(lat, lng) {
+            document.getElementById('latitudeInput').value = lat;
+            document.getElementById('longitudeInput').value = lng;
+        }
+
+        // Инициализируем координаты при старте
+        updateCoordinates(40.5283, 72.7985);
+
+        // ===== 3. Обратное геокодирование (Координаты -> Адрес) =====
+        function reverseGeocode(lat, lng) {
+            // Показываем, что идет загрузка (опционально)
+            addressInput.placeholder = "Определяем адрес...";
+
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&accept-language=ru`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.display_name) {
+                        // Очищаем адрес от лишних слов (Кыргызстан, Ош, Кыргызская Республика)
+                        let cleanAddress = data.display_name
+                            .replace(/, Кыргызстан/g, '')
+                            .replace(/, Кыргызская Республика/g, '')
+                            .replace(/, Ош$/g, '') // Убираем Ош в конце, если есть
+                            .replace(/, Ош, /g, ', ');
+
+                        addressInput.value = cleanAddress;
+                    }
+                    addressInput.placeholder = "улица, дом, квартира";
+                })
+                .catch(error => {
+                    console.error("Ошибка определения адреса:", error);
+                    addressInput.placeholder = "улица, дом, квартира";
+                });
+        }
 
         // Обработка клика по карте
         map.on('click', function(e) {
-            var lat = e.latlng.lat;
-            var lng = e.latlng.lng;
+            marker.setLatLng(e.latlng);
+            updateCoordinates(e.latlng.lat, e.latlng.lng);
+            reverseGeocode(e.latlng.lat, e.latlng.lng); // Вызываем поиск адреса
+        });
 
-            // Ставим или двигаем маркер
-            if (marker) {
-                marker.setLatLng(e.latlng);
-            } else {
-                marker = L.marker(e.latlng).addTo(map);
-            }
+        // Обработка перетаскивания маркера вручную
+        marker.on('dragend', function (e) {
+            var position = marker.getLatLng();
+            updateCoordinates(position.lat, position.lng);
+            reverseGeocode(position.lat, position.lng); // Вызываем поиск адреса
+        });
 
-            // Записываем координаты в скрытые поля формы
-            document.getElementById('latitudeInput').value = lat;
-            document.getElementById('longitudeInput').value = lng;
+        // ===== 4. Прямое геокодирование (Адрес -> Координаты) =====
+        let debounceTimer;
+        const citySelect = document.getElementById('citySelect');
+
+        addressInput.addEventListener('input', function() {
+            clearTimeout(debounceTimer);
+
+            debounceTimer = setTimeout(() => {
+                let query = addressInput.value;
+                if (query.length < 3) return;
+
+                let searchQuery = `${query}, Ош, Кыргызстан`;
+                let oshBoundingBox = "72.70,40.45,72.90,40.60";
+
+                fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchQuery)}&limit=1&viewbox=${oshBoundingBox}&bounded=1`, {
+                    headers: { 'Accept-Language': 'ru' }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data && data.length > 0) {
+                        const lat = data[0].lat;
+                        const lon = data[0].lon;
+
+                        map.flyTo([lat, lon], 16, { duration: 1.5 });
+                        marker.setLatLng([lat, lon]);
+                        updateCoordinates(lat, lon);
+                    }
+                })
+                .catch(error => console.error("Ошибка поиска адреса:", error));
+            }, 1000);
         });
     });
 </script>
